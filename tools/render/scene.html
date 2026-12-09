@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f4f2ee;font-family:"DejaVu Sans",Arial,sans-serif}
+  canvas{display:block}
+  #ov{position:absolute;left:0;top:0;pointer-events:none}
+  .lab{position:absolute;transform:translate(-50%,-50%);padding:3px 8px;border-radius:5px;font-size:20px;
+       font-weight:600;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Step renderer for the build guides. World frame: Z up, millimetres.
+// ?scene=<path to scene.json relative to this page>
+import * as THREE from 'three';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+
+const q = new URLSearchParams(location.search);
+const S = await (await fetch(q.get('scene'))).json();
+const base = q.get('scene').replace(/[^/]*$/, '');
+const [W, H] = S.size || [1600, 1000];
+
+const r = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+r.setSize(W, H); r.setPixelRatio(1); r.localClippingEnabled = true;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(S.background || '#f4f2ee');
+
+const NEAR = S.camera.near || 0.5, FAR = S.camera.far || 5000;
+const cam = new THREE.PerspectiveCamera(S.camera.fov || 30, W/H, NEAR, FAR);
+cam.up.set(...(S.camera.up || [0,0,1]));
+cam.position.set(...S.camera.pos); cam.lookAt(...S.camera.target);
+if (S.camera.ortho) {
+  const h = S.camera.ortho, w = h * W / H;
+  const oc = new THREE.OrthographicCamera(-w/2, w/2, h/2, -h/2, NEAR, FAR);
+  oc.up.copy(cam.up); oc.position.copy(cam.position); oc.lookAt(...S.camera.target);
+  Object.assign(cam, {}); window.__cam = oc;
+}
+const C = window.__cam || cam;
+
+// lights: soft sky + key light from the camera side + fill
+// S.light (optional): {key: [dx,dy,dz] direction target -> key light, sky, ground, hemi, ambient}
+const Lt = S.light || {};
+const hemi = new THREE.HemisphereLight(Lt.sky || 0xffffff, Lt.ground || 0x8a8070, Lt.hemi ?? 1.25); hemi.position.set(0, 0, 1); scene.add(hemi);
+if (Lt.ambient) scene.add(new THREE.AmbientLight(0xffffff, Lt.ambient));
+const tgt = new THREE.Vector3(...S.camera.target);
+const view = new THREE.Vector3().subVectors(C.position, tgt).normalize();
+const key = new THREE.DirectionalLight(0xffffff, Lt.keyI ?? 1.9);
+const KD = Lt.keyDist || 400;   // room-scale scenes: a farther key light and a larger shadow box
+if (Lt.key) key.position.copy(tgt.clone().add(new THREE.Vector3(...Lt.key).normalize().multiplyScalar(KD)));
+else key.position.copy(tgt.clone().add(view.clone().multiplyScalar(300)).add(new THREE.Vector3(60, 40, 220)));
+key.target.position.copy(tgt); key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
+const SB = Lt.shadowBox || 160;
+Object.assign(key.shadow.camera, {left:-SB, right:SB, top:SB, bottom:-SB, near:1, far: Lt.shadowFar || 1500});
+key.shadow.bias = -0.0002; key.shadow.normalBias = 0.3; scene.add(key); scene.add(key.target);
+const fill = new THREE.DirectionalLight(0xfff4e6, 0.55);
+fill.position.copy(tgt.clone().add(new THREE.Vector3(-view.y, view.x, 0.3).multiplyScalar(300))); scene.add(fill);
+
+const planes = (cl) => (cl || []).map(([a, b, c, d]) => new THREE.Plane(new THREE.Vector3(a, b, c), d));
+const loader = new STLLoader();
+const load = (f) => new Promise((res, rej) => loader.load(base + f, g => { g.computeVertexNormals(); res(g); }, undefined, rej));
+
+for (const m of S.meshes || []) {
+  const g = await load(m.file);
+  const op = m.opacity ?? 1;
+  const mat = new THREE.MeshStandardMaterial({color: m.color || '#dddddd', roughness: m.rough ?? 0.6, metalness: m.metal ?? 0,
+    transparent: op < 1, opacity: op, depthWrite: op >= 1, side: THREE.DoubleSide, clippingPlanes: planes(m.clip)});
+  const me = new THREE.Mesh(g, mat);
+  if (m.offset) me.position.set(...m.offset);
+  me.castShadow = op >= 1 && !m.noshadow; me.receiveShadow = true; scene.add(me);
+  if (m.edges !== false) {
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, m.edgeAngle || 28),
+      new THREE.LineBasicMaterial({color: m.edgeColor || '#3a3a3a', transparent: true, opacity: op < 1 ? 0.35 : 0.55,
+                                   clippingPlanes: planes(m.clip)}));
+    if (m.offset) e.position.set(...m.offset);
+    scene.add(e);
+  }
+}
+for (const t of S.tubes || []) {
+  const pts = t.points.map(p => new THREE.Vector3(...p));
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const g = new THREE.TubeGeometry(curve, Math.max(24, pts.length * 4), t.radius || 0.3, 12, false);
+  const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: t.color, roughness: 0.45,
+    transparent: (t.opacity ?? 1) < 1, opacity: t.opacity ?? 1}));
+  me.castShadow = true; scene.add(me);
+  for (const end of (t.caps === false ? [] : [pts[0], pts[pts.length - 1]])) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(t.radius || 0.3, 12, 8), me.material);
+    s.position.copy(end); scene.add(s);
+  }
+}
+for (const s of S.spheres || []) {
+  const me = new THREE.Mesh(new THREE.SphereGeometry(s.radius || 0.6, 24, 16),
+    new THREE.MeshStandardMaterial({color: s.color, roughness: 0.3, metalness: s.metal ?? 0.2,
+      transparent: (s.opacity ?? 1) < 1, opacity: s.opacity ?? 1, emissive: s.glow ? s.color : '#000', emissiveIntensity: 0.35}));
+  me.position.set(...s.pos); scene.add(me);
+}
+for (const a of S.arrows || []) {
+  const from = new THREE.Vector3(...a.from), to = new THREE.Vector3(...a.to);
+  const dir = to.clone().sub(from), len = dir.length(); dir.normalize();
+  const rad = a.radius || 0.5, head = a.head || Math.min(len * 0.35, rad * 7);
+  const mat = new THREE.MeshStandardMaterial({color: a.color || '#d1495b', roughness: 0.4, emissive: a.color || '#d1495b', emissiveIntensity: 0.25});
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len - head, 16), mat);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(rad * 2.6, head, 20), mat);
+  const qn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  shaft.quaternion.copy(qn); cone.quaternion.copy(qn);
+  shaft.position.copy(from.clone().add(dir.clone().multiplyScalar((len - head) / 2)));
+  cone.position.copy(from.clone().add(dir.clone().multiplyScalar(len - head / 2)));
+  scene.add(shaft, cone);
+}
+for (const p of S.boxes || []) {           // context: walls, ceilings, bench
+  const me = new THREE.Mesh(new THREE.BoxGeometry(...p.size), new THREE.MeshStandardMaterial({color: p.color || '#e9e6e0', roughness: 0.95,
+    emissive: p.emissive || '#000', transparent: (p.opacity ?? 1) < 1, opacity: p.opacity ?? 1}));
+  me.position.set(...p.center); me.receiveShadow = true; scene.add(me);
+}
+
+r.render(scene, C);
+
+// 2D labels with leader lines
+const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+ov.setAttribute('id', 'ov'); ov.setAttribute('width', W); ov.setAttribute('height', H); document.body.appendChild(ov);
+const proj = (p) => { const v = new THREE.Vector3(...p).project(C); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+for (const L of S.labels || []) {
+  const [ax, ay] = proj(L.pos);
+  const [dx, dy] = L.off || [0, -60];
+  const bx = ax + dx, by = ay + dy;
+  if (dx || dy) {
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    Object.entries({x1: ax, y1: ay, x2: bx, y2: by, stroke: L.line || '#333', 'stroke-width': 2}).forEach(([k, v]) => ln.setAttribute(k, v));
+    ov.appendChild(ln);
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    Object.entries({cx: ax, cy: ay, r: 3.5, fill: L.line || '#333'}).forEach(([k, v]) => dot.setAttribute(k, v));
+    ov.appendChild(dot);
+  }
+  const d = document.createElement('div'); d.className = 'lab'; d.textContent = L.text;
+  d.style.left = bx + 'px'; d.style.top = by + 'px';
+  d.style.background = L.bg || '#ffffff'; d.style.color = L.color || '#222'; d.style.fontSize = (L.size || 20) + 'px';
+  if (L.border) d.style.border = '2px solid ' + L.border;
+  document.body.appendChild(d);
+}
+if (S.badge) {   // step number in the corner
+  const d = document.createElement('div'); d.className = 'lab'; d.textContent = S.badge;
+  Object.assign(d.style, {left: '52px', top: '46px', background: '#1f3a5f', color: '#fff', fontSize: '30px', borderRadius: '10px', padding: '6px 14px'});
+  document.body.appendChild(d);
+}
+window.__done = true;
+</script></body></html>

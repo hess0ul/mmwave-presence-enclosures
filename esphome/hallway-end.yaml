@@ -1,0 +1,104 @@
+# Hallway-end box: Seeed XIAO ESP32-S3 + HLK-LD2450 + Airgain N2420 (external antenna on the U.FL)
+# (+ optional bedroom corner satellite, HLK-LD2410C, in the room behind the wall: version B)
+# Version A (alone): delete every block marked "satellite version only".
+# Wiring: docs/en/hallway-end.md. Secrets in secrets.yaml (wifi_ssid, wifi_password, api_key, ota_password).
+substitutions:
+  name: hallway-end-presence
+
+packages:
+  hallway_tuning: !include {file: common/ld2450-tuning.yaml, vars: {room: Hallway}}
+  bedroom_tuning: !include {file: common/ld2410-tuning.yaml, vars: {room: Bedroom 1}}   # satellite version only
+
+esphome:
+  name: ${name}
+
+esp32:
+  board: seeed_xiao_esp32s3
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG     # keep the logger on USB, both radars use a hardware UART
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+uart:
+  - id: uart_ld2450
+    rx_pin: GPIO8      # D9  <- LD2450 TX (yellow)
+    tx_pin: GPIO9      # D10 -> LD2450 RX (white)
+    baud_rate: 256000
+    parity: NONE
+    stop_bits: 1
+  # satellite version only
+  - id: uart_ld2410
+    rx_pin: GPIO1      # D0  <- LD2410C TX (yellow core of the satellite cable)
+    tx_pin: GPIO2      # D1  -> LD2410C RX (white core)
+    baud_rate: 256000
+    parity: NONE
+    stop_bits: 1
+# Satellite 5V (red) and GND (black) are soldered into the LD2450 5V / GND holes, with the radar wires.
+
+ld2450:
+  uart_id: uart_ld2450
+
+ld2410:              # satellite version only
+  uart_id: uart_ld2410
+
+binary_sensor:
+  - platform: ld2450
+    has_target:
+      name: Hallway presence
+    has_moving_target:
+      name: Hallway moving target
+    has_still_target:
+      name: Hallway still target
+  - platform: ld2410   # satellite version only
+    has_target:
+      name: Bedroom 1 presence
+    has_moving_target:
+      name: Bedroom 1 moving target
+    has_still_target:
+      name: Bedroom 1 still target
+
+sensor:
+  - platform: ld2450
+    target_count:
+      name: Hallway target count
+    target_1:
+      x:
+        name: Hallway target 1 X
+      y:
+        name: Hallway target 1 Y
+    target_2:
+      x:
+        name: Hallway target 2 X
+      y:
+        name: Hallway target 2 Y
+    target_3:
+      x:
+        name: Hallway target 3 X
+      y:
+        name: Hallway target 3 Y
+  - platform: ld2410   # satellite version only
+    detection_distance:
+      name: Bedroom 1 detection distance
+
+switch:
+  - platform: ld2450
+    bluetooth:
+      name: Hallway radar bluetooth
+  - platform: ld2410   # satellite version only
+    engineering_mode:
+      name: Bedroom 1 radar engineering mode
+    bluetooth:
+      name: Bedroom 1 radar bluetooth

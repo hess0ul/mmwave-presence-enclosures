@@ -1,0 +1,131 @@
+{
+ "gauche": {
+  "name": "satellite-coin",
+  "cable": "gauche",
+  "tilt": 35.26,
+  "along_walls_at_ceiling": 29.64,
+  "down_the_corner": 20.17,
+  "face_to_corner": 25.53,
+  "full_legs_h_v": [
+   44.22,
+   44.23
+  ],
+  "ld_top_margin": 5.22,
+  "hdr_up": true,
+  "ld_center": [
+   15.15,
+   15.15,
+   -10.64
+  ],
+  "boresight": [
+   0.5774,
+   0.5774,
+   -0.5773
+  ],
+  "screws_xy": [
+   [
+    6.0,
+    20.0
+   ],
+   [
+    20.0,
+    6.0
+   ]
+  ],
+  "cable_axis_from_faces": 1.85,
+  "cable_entry_d": 2.9,
+  "ceil_round": 3.0,
+  "ld_pocket_len": 22.6,
+  "snap": {
+   "gap": 0.1,
+   "ridge_h": 0.36,
+   "interference": 0.26
+  }
+ },
+ "droite": {
+  "name": "satellite-coin",
+  "cable": "droite",
+  "tilt": 35.26,
+  "along_walls_at_ceiling": 29.64,
+  "down_the_corner": 20.17,
+  "face_to_corner": 25.53,
+  "full_legs_h_v": [
+   44.22,
+   44.23
+  ],
+  "ld_top_margin": 5.22,
+  "hdr_up": true,
+  "ld_center": [
+   15.15,
+   15.15,
+   -10.64
+  ],
+  "boresight": [
+   0.5774,
+   0.5774,
+   -0.5773
+  ],
+  "screws_xy": [
+   [
+    6.0,
+    20.0
+   ],
+   [
+    20.0,
+    6.0
+   ]
+  ],
+  "cable_axis_from_faces": 1.85,
+  "cable_entry_d": 2.9,
+  "ceil_round": 3.0,
+  "ld_pocket_len": 22.6,
+  "snap": {
+   "gap": 0.1,
+   "ridge_h": 0.36,
+   "interference": 0.26
+  }
+ },
+ "bas": {
+  "name": "satellite-coin",
+  "cable": "bas",
+  "tilt": 35.26,
+  "along_walls_at_ceiling": 29.64,
+  "down_the_corner": 20.17,
+  "face_to_corner": 25.53,
+  "full_legs_h_v": [
+   44.22,
+   44.23
+  ],
+  "ld_top_margin": 5.22,
+  "hdr_up": false,
+  "ld_center": [
+   15.15,
+   15.15,
+   -10.64
+  ],
+  "boresight": [
+   0.5774,
+   0.5774,
+   -0.5773
+  ],
+  "screws_xy": [
+   [
+    6.0,
+    20.0
+   ],
+   [
+    20.0,
+    6.0
+   ]
+  ],
+  "cable_axis_from_faces": 1.85,
+  "cable_entry_d": 2.9,
+  "ceil_round": 3.0,
+  "ld_pocket_len": 22.6,
+  "snap": {
+   "gap": 0.1,
+   "ridge_h": 0.36,
+   "interference": 0.26
+  }
+ }
+}

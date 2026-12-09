@@ -1,0 +1,76 @@
+# Tuning entities for one HLK-LD2450 (zones and timeout from Home Assistant, no reflash).
+# Use with:  packages:
+#              radar_tuning: !include {file: common/ld2450-tuning.yaml, vars: {room: Hallway}}
+# Coordinates in mm from the radar: Y straight out (0 to 6000), X across (-3000 to 3000).
+sensor:
+  - platform: ld2450
+    still_target_count:
+      name: ${room} still target count
+    moving_target_count:
+      name: ${room} moving target count
+    zone_1:
+      target_count:
+        name: ${room} zone 1 target count
+    zone_2:
+      target_count:
+        name: ${room} zone 2 target count
+    zone_3:
+      target_count:
+        name: ${room} zone 3 target count
+
+number:
+  - platform: ld2450
+    presence_timeout:
+      name: ${room} presence timeout
+    zone_1:
+      x1:
+        name: ${room} zone 1 x1
+      y1:
+        name: ${room} zone 1 y1
+      x2:
+        name: ${room} zone 1 x2
+      y2:
+        name: ${room} zone 1 y2
+    zone_2:
+      x1:
+        name: ${room} zone 2 x1
+      y1:
+        name: ${room} zone 2 y1
+      x2:
+        name: ${room} zone 2 x2
+      y2:
+        name: ${room} zone 2 y2
+    zone_3:
+      x1:
+        name: ${room} zone 3 x1
+      y1:
+        name: ${room} zone 3 y1
+      x2:
+        name: ${room} zone 3 x2
+      y2:
+        name: ${room} zone 3 y2
+
+select:
+  - platform: ld2450
+    zone_type:
+      name: ${room} zone type
+
+switch:
+  - platform: ld2450
+    multi_target:
+      name: ${room} multi target tracking
+
+button:
+  - platform: ld2450
+    restart:
+      name: ${room} radar restart
+    factory_reset:
+      name: ${room} radar factory reset
+
+text_sensor:
+  - platform: ld2450
+    version:
+      name: ${room} radar firmware
+    target_1:
+      direction:
+        name: ${room} target 1 direction

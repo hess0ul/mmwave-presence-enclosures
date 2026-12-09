@@ -1,0 +1,65 @@
+# Bedroom: LOLIN (WEMOS) S2 mini reading the bedroom corner satellite (HLK-LD2410C) over its 4-core cable.
+# The S2 mini sits wherever power is (a USB charger near a socket, a box of your own); the satellite is
+# in the top corner of the room. Wiring: docs/en/bedroom-corner.md (step 1 table and step 12).
+# Any free pins work for the UART on the ESP32-S2; these are the bathroom S2 box's.
+# Secrets in secrets.yaml (wifi_ssid, wifi_password, api_key, ota_password).
+substitutions:
+  name: bedroom-presence
+
+packages:
+  bedroom_tuning: !include {file: common/ld2410-tuning.yaml, vars: {room: Bedroom}}
+
+esphome:
+  name: ${name}
+
+esp32:
+  board: lolin_s2_mini
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+uart:
+  id: uart_ld2410
+  rx_pin: GPIO18     # <- LD2410C TX (yellow core of the satellite cable)
+  tx_pin: GPIO16     # -> LD2410C RX (white core)
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+# 5V (red) -> VBUS, GND (black) -> GND
+
+ld2410:
+  uart_id: uart_ld2410
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: Bedroom presence
+    has_moving_target:
+      name: Bedroom moving target
+    has_still_target:
+      name: Bedroom still target
+
+sensor:
+  - platform: ld2410
+    detection_distance:
+      name: Bedroom detection distance
+
+switch:
+  - platform: ld2410
+    engineering_mode:
+      name: Bedroom radar engineering mode
+    bluetooth:
+      name: Bedroom radar bluetooth

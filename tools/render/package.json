@@ -1,0 +1,12 @@
+{
+  "name": "mmwave-enclosures-render",
+  "private": true,
+  "description": "Step renderer for the build guides (three.js page + Playwright screenshots)",
+  "scripts": {
+    "serve": "python3 -m http.server 8765 --bind 127.0.0.1"
+  },
+  "dependencies": {
+    "playwright": "1.63.0",
+    "three": "0.169.0"
+  }
+}

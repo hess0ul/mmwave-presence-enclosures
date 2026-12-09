@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+tools/render/node_modules
+tools/render/build/
+esphome/secrets.yaml
+esphome/.esphome/

@@ -1,0 +1,62 @@
+# Bathroom box, version B: Seeed XIAO ESP32-S3 + HLK-LD2410C + Airgain N2420 (external antenna on the U.FL)
+# Wiring: docs/en/bathroom.md. Secrets in secrets.yaml (wifi_ssid, wifi_password, api_key, ota_password).
+substitutions:
+  name: bathroom-presence
+
+packages:
+  bathroom_tuning: !include {file: common/ld2410-tuning.yaml, vars: {room: Bathroom}}
+
+esphome:
+  name: ${name}
+
+esp32:
+  board: seeed_xiao_esp32s3
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+uart:
+  id: uart_ld2410
+  rx_pin: GPIO8      # D9  <- LD2410C TX (yellow)
+  tx_pin: GPIO9      # D10 -> LD2410C RX (white)
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+  uart_id: uart_ld2410
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: Bathroom presence
+    has_moving_target:
+      name: Bathroom moving target
+    has_still_target:
+      name: Bathroom still target
+
+sensor:
+  - platform: ld2410
+    detection_distance:
+      name: Bathroom detection distance
+
+switch:
+  - platform: ld2410
+    engineering_mode:
+      name: Bathroom radar engineering mode
+    bluetooth:
+      name: Bathroom radar bluetooth

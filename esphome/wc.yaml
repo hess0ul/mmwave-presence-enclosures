@@ -1,0 +1,104 @@
+# WC box: Seeed XIAO ESP32-S3 + HLK-LD2410C (+ optional HLK-LD2450 hallway satellite)
+# Wiring: docs/en/wc.md. Secrets in secrets.yaml (wifi_ssid, wifi_password, api_key, ota_password).
+substitutions:
+  name: wc-presence
+
+packages:
+  wc_tuning: !include {file: common/ld2410-tuning.yaml, vars: {room: WC}}
+  hallway_entrance_tuning: !include {file: common/ld2450-tuning.yaml, vars: {room: Hallway entrance}}   # satellite version only
+
+esphome:
+  name: ${name}
+
+esp32:
+  board: seeed_xiao_esp32s3
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG     # keep the logger on USB: GPIO44 (D7) is the LD2450 RX
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+uart:
+  - id: uart_ld2410
+    rx_pin: GPIO8      # D9  <- LD2410C TX (yellow)
+    tx_pin: GPIO9      # D10 -> LD2410C RX (white)
+    baud_rate: 256000
+    parity: NONE
+    stop_bits: 1
+  # satellite version only
+  - id: uart_ld2450
+    rx_pin: GPIO44     # D7  <- LD2450 TX (yellow)
+    tx_pin: GPIO7      # D8  -> LD2450 RX (white)
+    baud_rate: 256000
+    parity: NONE
+    stop_bits: 1
+
+ld2410:
+  uart_id: uart_ld2410
+
+ld2450:              # satellite version only
+  uart_id: uart_ld2450
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: WC presence
+    has_moving_target:
+      name: WC moving target
+    has_still_target:
+      name: WC still target
+  - platform: ld2450   # satellite version only
+    has_target:
+      name: Hallway entrance presence
+    has_moving_target:
+      name: Hallway entrance moving target
+    has_still_target:
+      name: Hallway entrance still target
+
+sensor:
+  - platform: ld2410
+    detection_distance:
+      name: WC detection distance
+  - platform: ld2450   # satellite version only
+    target_count:
+      name: Hallway entrance target count
+    # X / Y of each target in mm from the radar, for a floor plan in Home Assistant.
+    # Satellite version B (cable on the left): the board sits turned over, the sign of X flips.
+    # If the plan shows the targets mirrored, add under each x:  filters: [multiply: -1]
+    target_1:
+      x:
+        name: Hallway entrance target 1 X
+      y:
+        name: Hallway entrance target 1 Y
+    target_2:
+      x:
+        name: Hallway entrance target 2 X
+      y:
+        name: Hallway entrance target 2 Y
+    target_3:
+      x:
+        name: Hallway entrance target 3 X
+      y:
+        name: Hallway entrance target 3 Y
+
+switch:
+  - platform: ld2410
+    engineering_mode:
+      name: WC radar engineering mode
+    bluetooth:
+      name: WC radar bluetooth
+  - platform: ld2450   # satellite version only
+    bluetooth:
+      name: Hallway entrance radar bluetooth

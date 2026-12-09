@@ -1,0 +1,152 @@
+{
+ "plain": {
+  "name": "wc-xiao",
+  "yaw": 45.0,
+  "outer_LxPxH": [
+   37.09,
+   18.19,
+   56.6
+  ],
+  "facet_len": 25.72,
+  "x_front": 18.19,
+  "ld_s_c": 16.2,
+  "ld_z": [
+   2.75,
+   24.75
+  ],
+  "xiao_x": [
+   11.16,
+   28.94
+  ],
+  "xiao_z": [
+   4.3,
+   25.44
+  ],
+  "usb_x": 20.05,
+  "plug_z": [
+   26.95,
+   51.95
+  ],
+  "usb_yc": 5.05,
+  "cable_xy": [
+   34.04,
+   2.45
+  ],
+  "antenna_x": [
+   33.99,
+   34.49
+  ],
+  "antenna_y": [
+   7.59,
+   14.99
+  ],
+  "antenna_z": [
+   3.2,
+   51.0
+  ],
+  "screws_xz": [
+   [
+    20.1,
+    10.3
+   ],
+   [
+    9.2,
+    44.6
+   ]
+  ],
+  "plate_fit": {
+   "snap_gap": 0.1,
+   "ridge_h": 0.36,
+   "groove_d": 0.4,
+   "snap_interference": 0.26,
+   "flange_t": 0.4,
+   "flange_overlap": 0.5
+  },
+  "hooks_x": null,
+  "hook_plates_x": null
+ },
+ "satellite": {
+  "name": "wc-xiao",
+  "yaw": 45.0,
+  "outer_LxPxH": [
+   37.09,
+   18.19,
+   56.6
+  ],
+  "facet_len": 25.72,
+  "x_front": 18.19,
+  "ld_s_c": 16.2,
+  "ld_z": [
+   2.75,
+   24.75
+  ],
+  "xiao_x": [
+   11.16,
+   28.94
+  ],
+  "xiao_z": [
+   4.3,
+   25.44
+  ],
+  "usb_x": 20.05,
+  "plug_z": [
+   26.95,
+   51.95
+  ],
+  "usb_yc": 5.05,
+  "cable_xy": [
+   34.04,
+   2.45
+  ],
+  "antenna_x": [
+   33.99,
+   34.49
+  ],
+  "antenna_y": [
+   7.59,
+   14.99
+  ],
+  "antenna_z": [
+   3.2,
+   51.0
+  ],
+  "screws_xz": [
+   [
+    20.1,
+    10.3
+   ],
+   [
+    9.2,
+    44.6
+   ]
+  ],
+  "plate_fit": {
+   "snap_gap": 0.1,
+   "ridge_h": 0.36,
+   "groove_d": 0.4,
+   "snap_interference": 0.26,
+   "flange_t": 0.4,
+   "flange_overlap": 0.5
+  },
+  "hooks_x": [
+   [
+    26.55,
+    28.63
+   ],
+   [
+    11.66,
+    13.55
+   ]
+  ],
+  "hook_plates_x": [
+   [
+    22.45,
+    28.63
+   ],
+   [
+    11.66,
+    17.65
+   ]
+  ]
+ }
+}
