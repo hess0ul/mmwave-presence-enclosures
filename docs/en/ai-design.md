@@ -39,6 +39,7 @@ Dimensions used by the generators of this repository (mm). Check them against yo
 - LD2410C: the STEP in [AlexD717/HA-Sensor-Node](https://github.com/AlexD717/HA-Sensor-Node) (`PCB/HA-Sensor-Node/My_3D-Models`).
 - XIAO ESP32-S3: the resources section of the [Seeed wiki](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/).
 - S2 mini: dimensions on the [LOLIN site](https://www.wemos.cc/en/latest/s2/s2_mini.html).
+- On GrabCAD (community models, download with a free account): [LD2410C](https://grabcad.com/library/ld2410c-mmwave-sensor-1), [HLK-LD2450](https://grabcad.com/library/radar-sensor-module-hlk-ld2450-human-presence-motion-1), [S2 mini](https://grabcad.com/library/wemos-esp32-s2-mini-1). These are the ones I used to check the fits.
 - For any other part: look for the manufacturer's STEP first, then a KiCad library, then measure.
 
 The simplified shapes used for the guide pictures are in `tools/guide/parts.py`.

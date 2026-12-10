@@ -90,7 +90,7 @@ Le LD2410C tient mieux une personne immobile, mais il ne sait pas **où** elle e
 | Fond de couloir | ✅ | à venir | |
 | Chambres | ✅ | à venir | |
 
-Ce que ça donne en vrai, réglages et tests compris : [retour d'expérience](docs/fr/field-notes.md). Des photos des montages arrivent.
+Ce que ça donne en vrai, réglages et tests compris : [retour d'expérience](docs/fr/field-notes.md).
 
 ## ⚠️ Limites connues
 
@@ -199,10 +199,10 @@ tools/                   rendu des images des guides
 
 ## 🧩 Le projet complet
 
-Ce dépôt fait partie d'un ensemble décrit dans **[home](https://github.com/hess0ul/home)** :
+Ce dépôt fait partie d'un ensemble décrit dans **[home](https://github.com/hess0ul/home/blob/main/README.fr.md)** :
 
-- [aqara-fp2-esphome](https://github.com/hess0ul/aqara-fp2-esphome) : les deux Aqara FP2 du salon et de la cuisine ;
-- [home-assistant-config](https://github.com/hess0ul/home-assistant-config) : carte du plan et automatisations.
+- [aqara-fp2-esphome](https://github.com/hess0ul/aqara-fp2-esphome/blob/main/README.fr.md) : les deux Aqara FP2 du salon et de la cuisine ;
+- [home-assistant-config](https://github.com/hess0ul/home-assistant-config/blob/main/README.fr.md) : carte du plan et automatisations.
 
 ## 📄 Licence et crédits
 

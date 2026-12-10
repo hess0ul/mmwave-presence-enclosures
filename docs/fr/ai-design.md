@@ -39,6 +39,7 @@ Cotes utilisées par les générateurs de ce dépôt (mm). Vérifie-les sur ta p
 - LD2410C : le STEP de [AlexD717/HA-Sensor-Node](https://github.com/AlexD717/HA-Sensor-Node) (`PCB/HA-Sensor-Node/My_3D-Models`).
 - XIAO ESP32-S3 : la rubrique ressources du [wiki Seeed](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/).
 - S2 mini : les cotes sur le [site LOLIN](https://www.wemos.cc/en/latest/s2/s2_mini.html).
+- Sur GrabCAD (modèles de la communauté, téléchargement avec un compte gratuit) : [LD2410C](https://grabcad.com/library/ld2410c-mmwave-sensor-1), [HLK-LD2450](https://grabcad.com/library/radar-sensor-module-hlk-ld2450-human-presence-motion-1), [S2 mini](https://grabcad.com/library/wemos-esp32-s2-mini-1). Ce sont ceux que j'ai utilisés pour contrôler les ajustements.
 - Pour toute autre pièce : cherche d'abord le STEP du fabricant, puis une bibliothèque KiCad, sinon mesure.
 
 Les formes simplifiées des images des guides sont dans `tools/guide/parts.py`.

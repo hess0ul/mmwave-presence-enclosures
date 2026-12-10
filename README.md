@@ -90,7 +90,7 @@ The LD2410C holds on to a still person better, but it does not know **where** th
 | Hallway end | ✅ | to come | |
 | Bedrooms | ✅ | to come | |
 
-What it gives in real life, settings and tests included: [field notes](docs/en/field-notes.md). Photos of the builds are on the way.
+What it gives in real life, settings and tests included: [field notes](docs/en/field-notes.md).
 
 ## ⚠️ Known limits
 
